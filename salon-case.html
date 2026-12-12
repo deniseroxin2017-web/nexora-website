@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Система онлайн-записи — NEXORA</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .case-page-hero {
+      min-height: 65vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 100px 8%;
+    }
+    .case-page-hero h1 {
+      font-size: clamp(42px, 8vw, 90px);
+      line-height: 1.05;
+      margin: 25px 0;
+    }
+    .case-page-hero h1 span,
+    .case-page-section h2 span { color: #bd75ff; }
+    .case-page-hero p { max-width: 650px; line-height: 1.8; color: #b7a9c8; }
+    .case-page-section { padding: 80px 8%; }
+    .case-page-section h2 { font-size: clamp(28px, 5vw, 48px); }
+    .case-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 35px;
+    }
+    .case-info-card {
+      padding: 25px;
+      border: 1px solid rgba(189,117,255,.25);
+      border-radius: 15px;
+      background: rgba(30,15,48,.5);
+    }
+    .case-info-card h3 { color: #bd75ff; }
+    .case-info-card p { color: #b7a9c8; line-height: 1.7; }
+    .case-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 15px;
+      margin-top: 35px;
+    }
+    .case-flow span {
+      padding: 16px 20px;
+      border: 1px solid rgba(189,117,255,.35);
+      border-radius: 10px;
+      background: rgba(40,20,65,.6);
+    }
+    .case-back { display: inline-block; margin: 35px 8%; color: #bd75ff; text-decoration: none; }
+    @media(max-width:650px) {
+      .case-info-grid { grid-template-columns: 1fr; }
+      .case-page-section { padding: 55px 7%; }
+    }
+
+    .case-video-wrap {
+      width: min(100% - 16%, 1100px);
+      margin: 0 auto 80px;
+      padding: 18px;
+      display: flex;
+      justify-content: center;
+      border: 1px solid rgba(189,117,255,.35);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(45,20,75,.65), rgba(8,6,16,.95));
+      box-shadow: 0 0 35px rgba(145,70,255,.16), inset 0 0 25px rgba(145,70,255,.06);
+    }
+    .case-video {
+      display: block;
+      width: 100%;
+      max-width: 390px;
+      max-height: 760px;
+      border-radius: 15px;
+      background: #000;
+      box-shadow: 0 0 28px rgba(145,70,255,.22);
+    }
+    @media(max-width:650px) {
+      .case-video-wrap { width: 86%; padding: 10px; margin-bottom: 50px; }
+    }
+
+
+    .case-presentation {
+      display: grid;
+      grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr);
+      align-items: center;
+      gap: clamp(35px, 6vw, 85px);
+      padding: 45px 8% 90px;
+    }
+    .case-presentation .case-video-wrap {
+      width: 100%;
+      max-width: 430px;
+      margin: 0;
+      justify-self: center;
+    }
+    .case-presentation-content h2 {
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1.12;
+      margin: 20px 0;
+    }
+    .case-presentation-content h2 span {
+      color: #bd75ff;
+    }
+    .case-description {
+      color: #b7a9c8;
+      line-height: 1.8;
+      margin-bottom: 30px;
+    }
+    .case-presentation-content h3 {
+      color: #bd75ff;
+      font-size: 13px;
+      letter-spacing: 2px;
+      margin: 25px 0 12px;
+    }
+    .case-benefits {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .case-benefits li {
+      color: #d4c9df;
+      line-height: 1.7;
+      padding: 9px 0 9px 22px;
+      border-bottom: 1px solid rgba(189,117,255,.12);
+      position: relative;
+    }
+    .case-benefits li::before {
+      content: "✦";
+      color: #bd75ff;
+      position: absolute;
+      left: 0;
+    }
+    .case-presentation-content .main-button {
+      display: inline-block;
+      margin-top: 30px;
+    }
+    @media(max-width:850px) {
+      .case-presentation {
+        grid-template-columns: 1fr;
+        padding: 35px 7% 65px;
+      }
+      .case-presentation .case-video-wrap {
+        max-width: 390px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html">
+      <span class="brand-mark">N</span><span>NEXORA</span>
+    </a>
+    <nav>
+      <a href="index.html#services">Решения</a>
+      <a href="index.html#about">О нас</a>
+      <a href="index.html#contacts">Контакты</a>
+    </nav>
+    <a class="header-button" href="index.html#contacts">Обсудить проект ↗</a>
+  </header>
+
+  <main>
+    <section class="case-page-hero">
+      <p class="eyebrow">NEXORA / CASE 001 / DEMO PROJECT</p>
+      <h1>ONLINE<br><span>BOOKING</span><br>SYSTEM.</h1>
+      <p>Демонстрационная система онлайн-записи для салона красоты на базе Telegram. Удобное взаимодействие с клиентами и автоматизация рутинных процессов.</p>
+      <a class="main-button" href="index.html#contacts">Обсудить похожий проект ↗</a>
+    </section>
+
+
+    <section class="case-presentation">
+      <div class="case-video-wrap">
+        <video class="case-video" autoplay muted loop playsinline controls preload="auto">
+          <source src="nexora-salon-demo.mp4" type="video/mp4">
+          Ваш браузер не поддерживает воспроизведение видео.
+        </video>
+      </div>
+
+      <div class="case-presentation-content">
+        <p class="eyebrow">NEXORA / AUTOMATION SOLUTION</p>
+        <h2>БОЛЬШЕ ВРЕМЕНИ.<br><span>МЕНЬШЕ РУТИНЫ.</span></h2>
+        <p class="case-description">
+          Система автоматизации записи клиентов через Telegram.
+          Помогает салонам красоты упростить взаимодействие с клиентами
+          и сократить количество ручных операций.
+        </p>
+
+        <h3>КАКИЕ ЗАДАЧИ РЕШАЕТ</h3>
+        <ul class="case-benefits">
+          <li>Упрощает процесс записи клиентов.</li>
+          <li>Снижает нагрузку на администратора.</li>
+          <li>Помогает избежать забытых записей.</li>
+          <li>Упрощает управление расписанием.</li>
+        </ul>
+
+        <h3>ВОЗМОЖНОСТИ СИСТЕМЫ</h3>
+        <ul class="case-benefits">
+          <li>Онлайн-запись через Telegram.</li>
+          <li>Перенос и отмена бронирований.</li>
+          <li>Интеграция с Google Sheets.</li>
+          <li>Автоматические напоминания.</li>
+        </ul>
+
+        <a class="main-button" href="index.html#contacts">Обсудить похожий проект ↗</a>
+      </div>
+    </section>
+
+    <section class="case-page-section">
+      <p class="eyebrow">01 / THE CHALLENGE</p>
+      <h2>ЗАДАЧА <span>ПРОЕКТА.</span></h2>
+      <p>Сделать процесс записи клиентов более удобным, сократить ручную обработку обращений и предоставить администратору инструменты управления бронированиями.</p>
+    </section>
+
+    <section class="case-page-section">
+      <p class="eyebrow">02 / FEATURES</p>
+      <h2>ВОЗМОЖНОСТИ <span>СИСТЕМЫ.</span></h2>
+      <div class="case-info-grid">
+        <article class="case-info-card">
+          <h3>01 / Онлайн-запись</h3>
+          <p>Клиент может пройти сценарий записи через Telegram-бота.</p>
+        </article>
+        <article class="case-info-card">
+          <h3>02 / Управление записями</h3>
+          <p>Предусмотрены перенос и отмена бронирований.</p>
+        </article>
+        <article class="case-info-card">
+          <h3>03 / Google Sheets</h3>
+          <p>Данные о бронированиях интегрированы с таблицей.</p>
+        </article>
+        <article class="case-info-card">
+          <h3>04 / Напоминания</h3>
+          <p>Система поддерживает уведомления и напоминания о записях.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="case-page-section">
+      <p class="eyebrow">03 / HOW IT WORKS</p>
+      <h2>ПРИНЦИП <span>РАБОТЫ.</span></h2>
+      <div class="case-flow">
+        <span>Клиент</span>
+        <b>→</b>
+        <span>Telegram-бот</span>
+        <b>→</b>
+        <span>Система записи</span>
+        <b>→</b>
+        <span>Администратор</span>
+      </div>
+    </section>
+
+    <section class="case-page-section">
+      <p class="eyebrow">04 / NEXT STEP</p>
+      <h2>ВАШ БИЗНЕС.<br><span>ВАШЕ РЕШЕНИЕ.</span></h2>
+      <p>Обсудим автоматизацию процессов именно в вашей компании.</p>
+      <a class="main-button" href="index.html#contacts">Связаться с NEXORA ↗</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>NEXORA © 2026</span>
+    <span>YOUR BUSINESS WORKS SMARTER.</span>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
