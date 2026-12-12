@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090d">
+  <title>NEXORA CONTROL</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-symbol">N.</span>
+      <span>NEXORA <span>CONTROL</span></span>
+    </div>
+    <p class="eyebrow">PRIVATE WORKSPACE / SECURE ACCESS</p>
+    <h1>Добро пожаловать<span>.</span></h1>
+    <p class="auth-description">Войдите в личное рабочее пространство NEXORA.</p>
+    <form id="loginForm">
+      <label for="adminPassword">ПАРОЛЬ ВЛАДЕЛЬЦА</label>
+      <input id="adminPassword" type="password"
+        placeholder="Введите пароль доступа"
+        autocomplete="current-password" required>
+      <button type="submit" id="loginButton">ВОЙТИ В СИСТЕМУ ↗</button>
+      <p id="loginStatus" role="status"></p>
+    </form>
+    <div class="auth-footer">SECURE CONNECTION · NEXORA API</div>
+  </div>
+</div>
+
+<div class="app-shell" id="appShell" style="display:none">
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#">
+      <span class="brand-symbol">N.</span>
+      <span class="brand-name">NEXORA<span>CONTROL</span></span>
+    </a>
+
+    <div class="workspace-label">WORKSPACE</div>
+
+    <nav class="navigation">
+      <button class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">◫</span> Обзор
+      </button>
+      <button class="nav-item" data-page="leads">
+        <span class="nav-icon">↗</span> Заявки
+        <span class="nav-count">0</span>
+      </button>
+      <button class="nav-item" data-page="clients">
+        <span class="nav-icon">◉</span> Клиенты
+      </button>
+      <button class="nav-item" data-page="projects">
+        <span class="nav-icon">▤</span> Проекты
+      </button>
+      <button class="nav-item" data-page="finance">
+        <span class="nav-icon">◇</span> Финансы
+      </button>
+      <button class="nav-item" data-page="bots">
+        <span class="nav-icon">⌘</span> Мои боты
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="workspace-label">SYSTEM</div>
+      <button class="nav-item" data-page="settings">
+        <span class="nav-icon">⚙</span> Настройки
+      </button>
+      <div class="profile">
+        <div class="avatar">N</div>
+        <div class="profile-info">
+          <strong>Владелец</strong>
+          <span>NEXORA Studio</span>
+        </div>
+        <span class="online-dot"></span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button class="mobile-toggle" id="mobileToggle">☰</button>
+      <div class="breadcrumb">NEXORA <span>/</span> <strong id="breadcrumb">Обзор</strong></div>
+      <div class="topbar-right">
+        <span class="system-status"><i></i> SYSTEM ONLINE</span>
+        <div class="top-avatar">N</div>
+      </div>
+    </header>
+
+    <div class="page-container">
+
+      <section class="page-section active" id="page-dashboard">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">PERSONAL WORKSPACE / 001</p>
+            <h1>Рабочее пространство<span>.</span></h1>
+            <p class="subtitle">Управляй NEXORA из одной панели.</p>
+          </div>
+          <div class="date-label" id="currentDate"></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top"><span>ВСЕ ЗАЯВКИ</span><span class="stat-icon">↗</span></div>
+            <div class="stat-value">—</div>
+            <div class="stat-bottom">Подключим реальные данные</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>КЛИЕНТЫ</span><span class="stat-icon">◉</span></div>
+            <div class="stat-value">—</div>
+            <div class="stat-bottom">Клиентская база</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>АКТИВНЫЕ ПРОЕКТЫ</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value">—</div>
+            <div class="stat-bottom">Текущая разработка</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>ДОХОД</span><span class="stat-icon">◇</span></div>
+            <div class="stat-value">— ₽</div>
+            <div class="stat-bottom">Финансовая статистика</div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel activity-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">OVERVIEW</p>
+                <h2>Последняя активность</h2>
+              </div>
+              <span class="live-label"><i></i> LIVE</span>
+            </div>
+            <div class="empty-state">
+              <div class="empty-icon">⌁</div>
+              <h3>Здесь появится активность</h3>
+              <p>Новые заявки, изменения проектов и события будут отображаться здесь после подключения данных.</p>
+            </div>
+          </section>
+
+          <section class="panel quick-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">QUICK ACCESS</p>
+                <h2>Быстрый доступ</h2>
+              </div>
+            </div>
+            <button class="quick-link" data-page="leads"><span>↗</span><div><strong>Заявки</strong><small>Входящие обращения</small></div><b>→</b></button>
+            <button class="quick-link" data-page="projects"><span>▤</span><div><strong>Проекты</strong><small>Управление разработкой</small></div><b>→</b></button>
+            <button class="quick-link" data-page="finance"><span>◇</span><div><strong>Финансы</strong><small>Доходы и расходы</small></div><b>→</b></button>
+            <button class="quick-link" data-page="bots"><span>⌘</span><div><strong>Мои боты</strong><small>Все автоматизации</small></div><b>→</b></button>
+          </section>
+        </div>
+
+        <section class="panel bottom-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">YOUR BUSINESS</p>
+              <h2>Центр управления NEXORA</h2>
+            </div>
+            <span class="version">VERSION 1.0</span>
+          </div>
+          <p class="bottom-description">Все инструменты студии в одном месте. Сейчас мы создаём основу системы — следующие этапы подключат реальные заявки, клиентов и финансовые данные.</p>
+          <div class="progress-track"><div></div></div>
+          <div class="progress-caption"><span>Разработка панели</span><span>01 / 06</span></div>
+        </section>
+      </section>
+
+      <section class="page-section" id="page-leads">
+        <p class="eyebrow">CLIENT RELATIONS / 002</p>
+        <h1>Заявки<span>.</span></h1>
+        <p class="subtitle">Все обращения потенциальных клиентов.</p>
+        <div class="panel section-placeholder">
+          <div class="empty-icon">↗</div>
+          <h2>Центр заявок</h2>
+          <p>Следующим этапом подключим Google Sheets, чтобы заявки с сайта автоматически появлялись здесь.</p>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-clients">
+        <p class="eyebrow">RELATIONSHIP MANAGEMENT / 003</p>
+        <h1>Клиенты<span>.</span></h1>
+        <p class="subtitle">Клиентская база и история взаимодействия.</p>
+        <div class="panel section-placeholder">
+          <div class="empty-icon">◉</div>
+          <h2>Клиентская база</h2>
+          <p>Здесь будут карточки клиентов, контакты и история заказов.</p>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-projects">
+        <p class="eyebrow">PROJECT MANAGEMENT / 004</p>
+        <h1>Проекты<span>.</span></h1>
+        <p class="subtitle">Разработка, задачи и этапы работы.</p>
+        <div class="panel section-placeholder">
+          <div class="empty-icon">▤</div>
+          <h2>Управление проектами</h2>
+          <p>Создадим систему отслеживания сроков, задач и прогресса проектов.</p>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-finance">
+        <p class="eyebrow">FINANCIAL CONTROL / 005</p>
+        <h1>Финансы<span>.</span></h1>
+        <p class="subtitle">Доходы, расходы и финансовые показатели студии.</p>
+        <div class="panel section-placeholder">
+          <div class="empty-icon">◇</div>
+          <h2>Финансовый центр</h2>
+          <p>Добавим учёт поступлений, расходов, прибыли и регулярных платежей.</p>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-bots">
+        <p class="eyebrow">AUTOMATION CENTER / 006</p>
+        <h1>Мои боты<span>.</span></h1>
+        <p class="subtitle">Управление автоматизациями NEXORA.</p>
+        <div class="panel section-placeholder">
+          <div class="empty-icon">⌘</div>
+          <h2>Центр автоматизаций</h2>
+          <p>Добавим каталог ботов, информацию о размещении и состоянии проектов.</p>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-settings">
+        <p class="eyebrow">SYSTEM CONFIGURATION / 007</p>
+        <h1>Настройки<span>.</span></h1>
+        <p class="subtitle">Параметры рабочего пространства.</p>
+        <div class="panel section-placeholder">
+          <div class="empty-icon">⚙</div>
+          <h2>Настройки системы</h2>
+          <p>Здесь появятся настройки профиля, безопасности и уведомлений.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>NEXORA CONTROL © 2026</span>
+        <span>BUILT FOR BUSINESS.</span>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(console.error);
+    });
+  }
+</script>
+</body>
+</html>
