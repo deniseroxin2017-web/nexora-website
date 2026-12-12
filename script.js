@@ -207,38 +207,61 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   animate();
 })();
 
-// NEXORA — Telegram application form
+// NEXORA — Google Sheets application form
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector("#nexora-form");
-
   if (!form) return;
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!form.reportValidity()) return;
 
     const data = new FormData(form);
 
-    const message = [
-      "НОВАЯ ЗАЯВКА — NEXORA",
-      "",
-      "Имя: " + data.get("name"),
-      "Контакт: " + data.get("contact"),
-      "Платформа: " + data.get("platform"),
-      "Задача: " + data.get("task")
-    ].join("\n");
+    // Honeypot: защита от простого автоматического спама
+    if (data.get("website")) return;
 
-    const telegramUrl =
-      "https://t.me/share/url?url=" +
-      encodeURIComponent("https://t.me/nexora_bussines") +
-      "&text=" +
-      encodeURIComponent(message);
+    const button = form.querySelector('button[type="submit"]');
+    const status = document.querySelector("#form-status");
 
-    document.querySelector("#form-status").textContent =
-      "Заявка подготовлена. Выберите чат в Telegram и отправьте сообщение.";
+    button.disabled = true;
+    button.textContent = "ОТПРАВЛЯЕМ...";
 
-    window.open(telegramUrl, "_blank", "noopener,noreferrer");
+    status.textContent = "Отправляем вашу заявку...";
+
+    const payload = new URLSearchParams({
+      name: data.get("name"),
+      contact: data.get("contact"),
+      platform: data.get("platform"),
+      task: data.get("task"),
+      website: ""
+    });
+
+    try {
+      await fetch(
+        "https://script.google.com/macros/s/AKfycbyxlKw1TjncX6tkO2NzY7l3of7aDA3EvdGb9O_9XAEcjQXv6WvvTFEK3uOeFk2GqLjOWQ/exec",
+        {
+          method: "POST",
+          mode: "no-cors",
+          body: payload
+        }
+      );
+
+      status.textContent =
+        "Заявка отправлена! Спасибо. Мы свяжемся с вами.";
+
+      form.reset();
+
+    } catch (error) {
+      console.error("NEXORA form error:", error);
+
+      status.textContent =
+        "Не удалось отправить заявку. Попробуйте ещё раз или напишите нам в Telegram.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Отправить заявку ↗";
+    }
   });
 });
 
