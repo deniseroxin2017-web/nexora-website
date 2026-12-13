@@ -55,6 +55,7 @@ self.addEventListener("fetch", event => {
   );
 });
 
+
 self.addEventListener("push", event => {
   let payload = {};
 
@@ -64,21 +65,18 @@ self.addEventListener("push", event => {
     console.error("Push payload error:", error);
   }
 
-  const title = payload.title || "NEXORA CONTROL";
-
-  const options = {
-    body: payload.body || "У вас новое уведомление",
-    icon: "./icons/icon.svg",
-    badge: "./icons/icon.svg",
-    data: {
-      url: payload.url || "./"
-    },
-    tag: "nexora-notification",
-    renotify: true
-  };
-
   event.waitUntil(
-    self.registration.showNotification(title, options)
+    self.registration.showNotification(
+      payload.title || "NEXORA CONTROL",
+      {
+        body: payload.body || "У вас новое уведомление",
+        icon: "./icons/icon.svg",
+        badge: "./icons/icon.svg",
+        data: { url: payload.url || "./" },
+        tag: "nexora-notification",
+        renotify: true
+      }
+    )
   );
 });
 

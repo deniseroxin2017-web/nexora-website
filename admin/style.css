@@ -765,3 +765,88 @@ h1 > span { color: var(--purple); }
     padding: 16px;
   }
 }
+
+/* EMPLOYEE MANAGEMENT */
+
+.employee-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 26px;
+  margin-top: 16px;
+  border: 1px solid rgba(255,255,255,.1);
+}
+
+.employee-info h3 {
+  margin: 0 0 10px;
+  font-size: 19px;
+}
+
+.employee-info p {
+  margin: 5px 0;
+  color: #a7a7a7;
+  font-size: 14px;
+}
+
+.employee-info small {
+  display: block;
+  margin-top: 12px;
+  color: #777;
+  font-size: 12px;
+}
+
+.employee-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.employee-actions button {
+  padding: 12px 18px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.employee-approve {
+  color: #111;
+  background: #fff;
+  border: 1px solid #fff;
+}
+
+.employee-approve:hover {
+  background: #d8d8d8;
+}
+
+.employee-reject {
+  color: #fff;
+  background: transparent;
+  border: 1px solid #555;
+}
+
+.employee-reject:hover {
+  border-color: #fff;
+}
+
+.employee-actions button:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+@media (max-width: 650px) {
+  .employee-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .employee-actions {
+    width: 100%;
+  }
+
+  .employee-actions button {
+    flex: 1;
+  }
+}

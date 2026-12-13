@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -54,6 +54,9 @@
       <button class="nav-item" data-page="leads">
         <span class="nav-icon">↗</span> Заявки
         <span class="nav-count">0</span>
+      </button>
+      <button class="nav-item" data-page="employees">
+        <span class="nav-icon">♙</span> Сотрудники
       </button>
       <button class="nav-item" data-page="clients">
         <span class="nav-icon">◉</span> Клиенты
@@ -185,6 +188,17 @@
         </div>
       </section>
 
+      <section class="page-section" id="page-employees">
+        <div class="section-placeholder">
+          <div class="section-heading">
+            <p class="eyebrow">TEAM MANAGEMENT</p>
+            <h1>Сотрудники<span>.</span></h1>
+            <p class="subtitle">Регистрация и управление доступом команды.</p>
+          </div>
+          <div id="employeesContent"></div>
+        </div>
+      </section>
+
       <section class="page-section" id="page-clients">
         <p class="eyebrow">RELATIONSHIP MANAGEMENT / 003</p>
         <h1>Клиенты<span>.</span></h1>
@@ -236,7 +250,24 @@
         <div class="panel section-placeholder">
           <div class="empty-icon">⚙</div>
           <h2>Настройки системы</h2>
-          <p>Здесь появятся настройки профиля, безопасности и уведомлений.</p>
+          <p>Управление безопасностью и уведомлениями рабочего пространства.</p>
+
+          <div class="notification-settings">
+            <h3>Push-уведомления</h3>
+            <p>Получайте уведомления о новых регистрациях сотрудников прямо на устройство.</p>
+
+            <button type="button" class="leads-refresh" id="enablePushButton">
+              Включить уведомления
+            </button>
+
+            <button type="button" class="leads-refresh" id="testPushButton">
+              Отправить тестовое уведомление
+            </button>
+
+            <p id="pushStatus" aria-live="polite">
+              Уведомления пока не подключены.
+            </p>
+          </div>
         </div>
       </section>
 

@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const titles = {
     dashboard: "Обзор",
     leads: "Заявки",
+    employees: "Сотрудники",
     clients: "Клиенты",
     projects: "Проекты",
     finance: "Финансы",
@@ -124,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
       history.replaceState(null, "", `#${page}`);
 
       if (page === "leads") loadLeads();
+      if (page === "employees") loadEmployees();
     }
 
     document.querySelectorAll("[data-page]").forEach(button => {
@@ -157,8 +159,149 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createLeadsInterface();
 
+    document.querySelector("#enablePushButton")?.addEventListener(
+      "click", enablePushNotifications
+    );
+    document.querySelector("#testPushButton")?.addEventListener(
+      "click", sendTestPush
+    );
+
     const initialPage = location.hash.replace("#", "");
     openPage(titles[initialPage] ? initialPage : "dashboard");
+  }
+
+
+  async function loadEmployees() {
+    const container = document.querySelector("#employeesContent");
+    if (!container) return;
+
+    container.innerHTML = `
+      <div class="leads-toolbar">
+        <div>
+          <h2>Заявки на регистрацию</h2>
+          <p>Проверка и подтверждение новых сотрудников</p>
+        </div>
+        <button type="button" class="leads-refresh" id="refreshEmployees">
+          ↻ Обновить
+        </button>
+      </div>
+      <div id="employeesList">Загрузка сотрудников...</div>
+    `;
+
+    document.querySelector("#refreshEmployees").addEventListener(
+      "click",
+      loadEmployees
+    );
+
+    const list = document.querySelector("#employeesList");
+
+    try {
+      const response = await fetch(`${API}/api/employees/pending`, {
+        headers: { Authorization: `Bearer ${getToken()}` }
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        showLogin("Сессия истекла. Войдите снова.");
+        return;
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Не удалось загрузить сотрудников");
+      }
+
+      const employees = data.employees || [];
+
+      if (employees.length === 0) {
+        list.innerHTML = `
+          <div class="panel section-placeholder">
+            <h2>Новых заявок нет</h2>
+            <p>Когда кто-нибудь зарегистрируется, заявка появится здесь.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = employees.map(employee => `
+        <article class="panel employee-card">
+          <div class="employee-info">
+            <h3>${escapeHTML(employee.first_name)} ${escapeHTML(employee.last_name)}</h3>
+            <p>${escapeHTML(employee.email)}</p>
+            <p>${escapeHTML(employee.phone || "Телефон не указан")}</p>
+            <small>Регистрация: ${escapeHTML(employee.created_at)}</small>
+          </div>
+          <div class="employee-actions">
+            <button type="button" class="employee-approve"
+              data-user-id="${escapeHTML(employee.id)}"
+              data-status="active">
+              Подтвердить
+            </button>
+            <button type="button" class="employee-reject"
+              data-user-id="${escapeHTML(employee.id)}"
+              data-status="rejected">
+              Отклонить
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      list.querySelectorAll("[data-user-id]").forEach(button => {
+        button.addEventListener("click", () => {
+          updateEmployeeStatus(
+            button.dataset.userId,
+            button.dataset.status,
+            button
+          );
+        });
+      });
+
+    } catch (error) {
+      list.innerHTML = `
+        <div class="panel section-placeholder">
+          <h2>Ошибка загрузки</h2>
+          <p>${escapeHTML(error.message)}</p>
+        </div>
+      `;
+    }
+  }
+
+  async function updateEmployeeStatus(userId, status, button) {
+    const action = status === "active" ? "подтвердить" : "отклонить";
+
+    if (!confirm(`Вы действительно хотите ${action} регистрацию сотрудника?`)) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const response = await fetch(`${API}/api/employees/status`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ userId, status })
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        showLogin("Сессия истекла. Войдите снова.");
+        return;
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Не удалось изменить статус");
+      }
+
+      await loadEmployees();
+
+    } catch (error) {
+      alert(error.message);
+      button.disabled = false;
+    }
   }
 
   function createLeadsInterface() {
@@ -355,6 +498,110 @@ document.addEventListener("DOMContentLoaded", () => {
       alert(error.message || "Ошибка изменения статуса");
     } finally {
       select.disabled = false;
+    }
+  }
+
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+    const raw = atob(base64);
+    return Uint8Array.from(raw, char => char.charCodeAt(0));
+  }
+
+  function setPushStatus(message) {
+    const status = document.querySelector("#pushStatus");
+    if (status) status.textContent = message;
+  }
+
+  async function enablePushNotifications() {
+    const button = document.querySelector("#enablePushButton");
+    if (button) button.disabled = true;
+    setPushStatus("Подключаем уведомления...");
+
+    try {
+      if (!getToken()) throw new Error("Сначала войдите в панель владельца.");
+      if (!window.isSecureContext) throw new Error("Для уведомлений нужен HTTPS.");
+      if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+        throw new Error("Браузер не поддерживает push-уведомления.");
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        throw new Error("Разрешение на уведомления не выдано.");
+      }
+
+      const keyResponse = await fetch(`${API}/api/push/public-key`);
+      const keyData = await keyResponse.json();
+
+      if (!keyResponse.ok || !keyData.success || !keyData.publicKey) {
+        throw new Error(keyData.error || "Не удалось получить публичный ключ.");
+      }
+
+      const registration = await navigator.serviceWorker.ready;
+      let subscription = await registration.pushManager.getSubscription();
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+        });
+      }
+
+      const response = await fetch(`${API}/api/push/subscribe`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`
+        },
+        body: JSON.stringify(subscription.toJSON())
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Не удалось сохранить подписку.");
+      }
+
+      setPushStatus("Уведомления подключены на этом устройстве.");
+      if (button) button.textContent = "Уведомления включены";
+
+    } catch (error) {
+      console.error("Push subscription error:", error);
+      setPushStatus(error.message || "Не удалось подключить уведомления.");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  async function sendTestPush() {
+    const button = document.querySelector("#testPushButton");
+    if (button) button.disabled = true;
+    setPushStatus("Отправляем тестовое уведомление...");
+
+    try {
+      const response = await fetch(`${API}/api/push/test`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${getToken()}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Не удалось отправить тестовое уведомление.");
+      }
+
+      setPushStatus("Тест отправлен. Проверьте устройство.");
+
+    } catch (error) {
+      console.error("Push test error:", error);
+      setPushStatus(error.message || "Ошибка отправки тестового уведомления.");
+    } finally {
+      if (button) button.disabled = false;
     }
   }
 
