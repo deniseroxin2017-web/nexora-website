@@ -306,6 +306,8 @@ document.addEventListener("DOMContentLoaded", () => {
     `).join("");
   }
 
+  let currentAvatarUrl = null;
+
   function renderProfile() {
     const section = document.querySelector("#page-profile");
     if (!section || !employee) return;
@@ -315,22 +317,320 @@ document.addEventListener("DOMContentLoaded", () => {
       [employee.firstName, employee.lastName].filter(Boolean).join(" ") ||
       "Сотрудник";
 
-    const email = employee.email || "";
+    const email = employee.email || "Не указана";
+    const phone = employee.phone || "Не указан";
+    const position = employee.position || "Не указана";
+    const hireDate = employee.hireDate || employee.hire_date || "";
 
-    const placeholder = section.querySelector(".section-placeholder");
-    if (!placeholder) return;
+    const initials = name.trim().split(/\s+/)
+      .filter(Boolean).slice(0, 2)
+      .map(part => part[0].toUpperCase()).join("") || "N";
 
-    placeholder.innerHTML = `
-      <div class="profile-information">
-        <h2>Мой профиль</h2>
-        <p><strong>Имя:</strong> ${escapeHTML(name)}</p>
-        <p><strong>Почта:</strong> ${escapeHTML(email)}</p>
-        <p><strong>Роль:</strong> Сотрудник NEXORA</p>
-        <p class="profile-note">
-          Изменение личных данных будет доступно после подключения профиля к серверу.
-        </p>
-      </div>
-    `;
+    const formattedHireDate = hireDate
+      ? new Date(hireDate).toLocaleDateString("ru-RU")
+      : "Не указана";
+
+    const setText = (selector, value) => {
+      const element = section.querySelector(selector);
+      if (element) element.textContent = value;
+    };
+
+    setText("#profileName", name);
+    setText("#profileDetailName", name);
+    setText("#profileEmail", email);
+    setText("#profilePhone", phone);
+    setText("#profilePosition", position);
+    setText("#profileDetailPosition", position);
+    setText("#profileHireDate", formattedHireDate);
+
+    const avatarTargets = [
+      section.querySelector("#profilePhoto"),
+      document.querySelector("#sidebarAvatar"),
+      document.querySelector("#topAvatar")
+    ].filter(Boolean);
+
+    function showInitials() {
+  avatarTargets.forEach(el => {
+    el.replaceChildren();
+    el.textContent = initials;
+  });
+}
+
+function showPhoto(url) {
+  avatarTargets.forEach(el => {
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Фото профиля";
+    el.replaceChildren(img);
+  });
+}
+
+let savedAvatarUrl = null;
+
+async function loadAvatar() {
+  try {
+    const result = await apiRequest("/api/employee/avatar");
+
+    if (result.hasAvatar && result.base64) {
+      if (savedAvatarUrl) URL.revokeObjectURL(savedAvatarUrl);
+
+      const binary = atob(result.base64);
+      const bytes = new Uint8Array(binary.length);
+
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      const blob = new Blob([bytes], {
+        type: result.mimeType || "image/jpeg"
+      });
+
+      savedAvatarUrl = URL.createObjectURL(blob);
+      showPhoto(savedAvatarUrl);
+    } else {
+      showInitials();
+    }
+  } catch (error) {
+    console.error("AVATAR_LOAD_ERROR:", error);
+  }
+}
+
+showInitials();
+loadAvatar();
+
+const input = section.querySelector("#avatarInput");
+const deleteButton = section.querySelector("#deleteAvatar");
+const status = section.querySelector("#avatarStatus");
+
+if (input && !input.dataset.bound) {
+  input.dataset.bound = "true";
+
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+      status.textContent = "Выберите JPG, PNG или WEBP.";
+      input.value = "";
+      return;
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+      status.textContent = "Файл больше 15 МБ.";
+      input.value = "";
+      return;
+    }
+
+    status.textContent = "Подготавливаем фотографию...";
+
+    try {
+      const imageUrl = URL.createObjectURL(file);
+      const image = new Image();
+
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = imageUrl;
+      });
+
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 512 / Math.max(image.width, image.height));
+
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      URL.revokeObjectURL(imageUrl);
+
+      const blob = await new Promise(resolve =>
+        canvas.toBlob(resolve, "image/jpeg", 0.8)
+      );
+
+      if (!blob) throw new Error("Не удалось обработать фотографию");
+
+      const reader = new FileReader();
+      const base64 = await new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+
+      status.textContent = "Сохраняем фотографию в Google Drive...";
+
+      await apiRequest("/api/employee/avatar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mimeType: "image/jpeg",
+          base64
+        })
+      });
+
+      await loadAvatar();
+      status.textContent = "Фотография успешно сохранена.";
+    } catch (error) {
+      console.error("AVATAR_UPLOAD_ERROR:", error);
+      status.textContent = error.message || "Не удалось сохранить фотографию.";
+    }
+
+    input.value = "";
+  });
+}
+
+if (deleteButton && !deleteButton.dataset.bound) {
+  deleteButton.dataset.bound = "true";
+
+  deleteButton.addEventListener("click", async () => {
+    if (!confirm("Удалить фотографию профиля?")) return;
+
+    status.textContent = "Удаляем фотографию...";
+
+    try {
+      await apiRequest("/api/employee/avatar/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      });
+
+      if (savedAvatarUrl) {
+        URL.revokeObjectURL(savedAvatarUrl);
+        savedAvatarUrl = null;
+      }
+
+      showInitials();
+      status.textContent = "Фотография удалена.";
+    } catch (error) {
+      console.error("AVATAR_DELETE_ERROR:", error);
+      status.textContent = error.message || "Не удалось удалить фотографию.";
+    }
+  });
+}
+
+    if (input && !input.dataset.bound) {
+      input.dataset.bound = "true";
+
+      input.addEventListener("change", () => {
+        const file = input.files?.[0];
+        if (!file) return;
+
+        const allowedExtensions = /\.(jpe?g|png|webp|heic|heif)$/i;
+
+        if (!allowedExtensions.test(file.name)) {
+          status.textContent = "Выберите JPG, PNG, WEBP, HEIC или HEIF.";
+          input.value = "";
+          return;
+        }
+
+        if (file.size > 15 * 1024 * 1024) {
+          status.textContent = "Файл больше 15 МБ. Выберите фотографию поменьше.";
+          input.value = "";
+          return;
+        }
+
+        const url = URL.createObjectURL(file);
+        const testImage = new Image();
+
+        testImage.onload = () => {
+          if (currentAvatarUrl) URL.revokeObjectURL(currentAvatarUrl);
+          currentAvatarUrl = url;
+          showPhoto(url);
+          status.textContent = "Предпросмотр готов. Пока фото хранится только в этом браузере.";
+          input.value = "";
+        };
+
+        testImage.onerror = () => {
+          URL.revokeObjectURL(url);
+          status.textContent = "Браузер не смог открыть этот файл. HEIC/HEIF потребует конвертации в JPEG.";
+          input.value = "";
+        };
+
+        testImage.src = url;
+      });
+    }
+
+    if (deleteButton && !deleteButton.dataset.bound) {
+      deleteButton.dataset.bound = "true";
+
+      deleteButton.addEventListener("click", () => {
+        if (currentAvatarUrl) {
+          URL.revokeObjectURL(currentAvatarUrl);
+          currentAvatarUrl = null;
+        }
+        showInitials();
+        if (status) status.textContent = "Предпросмотр фотографии удалён.";
+      });
+    }
+
+    const editButton = section.querySelector("#editProfileButton");
+    const editForm = section.querySelector("#profileEditForm");
+    const saveButton = section.querySelector("#saveProfileButton");
+    const cancelButton = section.querySelector("#cancelProfileButton");
+    const editStatus = section.querySelector("#profileEditStatus");
+    const firstNameInput = section.querySelector("#editFirstName");
+    const lastNameInput = section.querySelector("#editLastName");
+    const phoneInput = section.querySelector("#editPhone");
+
+    if (editButton && !editButton.dataset.bound) {
+      editButton.dataset.bound = "true";
+      editButton.addEventListener("click", () => {
+        firstNameInput.value = employee.firstName || "";
+        lastNameInput.value = employee.lastName || "";
+        phoneInput.value = employee.phone || "";
+        editStatus.textContent = "";
+        editForm.hidden = false;
+        editButton.hidden = true;
+      });
+    }
+
+    if (cancelButton && !cancelButton.dataset.bound) {
+      cancelButton.dataset.bound = "true";
+      cancelButton.addEventListener("click", () => {
+        editForm.hidden = true;
+        editButton.hidden = false;
+        editStatus.textContent = "";
+      });
+    }
+
+    if (saveButton && !saveButton.dataset.bound) {
+      saveButton.dataset.bound = "true";
+      saveButton.addEventListener("click", async () => {
+        const firstName = firstNameInput.value.trim();
+        const lastName = lastNameInput.value.trim();
+        const phone = phoneInput.value.trim();
+
+        if (firstName.length < 2 || lastName.length < 2) {
+          editStatus.textContent = "Имя и фамилия должны содержать минимум 2 символа.";
+          return;
+        }
+
+        saveButton.disabled = true;
+        editStatus.textContent = "Сохраняем изменения...";
+
+        try {
+          const result = await apiRequest("/api/employee/profile", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ firstName, lastName, phone })
+          });
+
+          employee.firstName = result.user.firstName;
+          employee.lastName = result.user.lastName;
+          employee.phone = result.user.phone;
+          employee.name = [employee.firstName, employee.lastName].filter(Boolean).join(" ");
+
+          editForm.hidden = true;
+          editButton.hidden = false;
+          renderProfile();
+        } catch (error) {
+          editStatus.textContent = error.message || "Не удалось сохранить изменения.";
+        } finally {
+          saveButton.disabled = false;
+        }
+      });
+    }
+
   }
 
   function escapeHTML(value) {

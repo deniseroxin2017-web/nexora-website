@@ -94,7 +94,7 @@
         <span class="nav-icon">♙</span> Мой профиль
       </button>
       <div class="profile">
-        <div class="avatar">N</div>
+        <div class="avatar" id="sidebarAvatar">N</div>
         <div class="profile-info">
           <strong>Сотрудник</strong>
           <span>Личный кабинет</span>
@@ -115,7 +115,7 @@
           <span class="notification-count" id="notificationCount" hidden>0</span>
         </button>
         <span class="system-status"><i></i> SYSTEM ONLINE</span>
-        <div class="top-avatar">N</div>
+        <div class="top-avatar" id="topAvatar">N</div>
 
         <div class="notification-panel" id="notificationPanel" hidden>
           <div class="notification-panel-header">
@@ -299,10 +299,83 @@
         <p class="eyebrow">PERSONAL ACCOUNT</p>
         <h1>Мой профиль<span>.</span></h1>
         <p class="subtitle">Личные данные и настройки учётной записи.</p>
-        <div class="panel section-placeholder">
-          <div class="empty-icon">♙</div>
-          <h2>Профиль сотрудника</h2>
-          <p>Здесь будут ваши данные, должность и настройки аккаунта.</p>
+
+        <div class="profile-layout">
+          <div class="panel profile-card">
+            <div class="profile-card-top">
+              <div class="profile-photo" id="profilePhoto">N</div>
+              <div class="profile-main-info">
+                <span class="profile-status"><i></i> АКТИВНЫЙ СОТРУДНИК</span>
+                <h2 id="profileName">Сотрудник NEXORA</h2>
+                <p id="profilePosition">Должность не указана</p>
+              </div>
+            </div>
+            <div class="profile-photo-actions">
+              <label class="profile-upload-button" for="avatarInput">Загрузить фотографию</label>
+              <button type="button" class="profile-delete-button" id="deleteAvatar">Удалить</button>
+              <input type="file" id="avatarInput" accept="image/*,.heic,.heif" hidden>
+            </div>
+            <p class="profile-hint" id="avatarStatus">JPG, PNG или WEBP. Максимум 5 МБ.</p>
+          </div>
+
+          <div class="panel profile-details">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PERSONAL INFORMATION</p>
+                <h2>Личные данные</h2>
+              </div>
+            </div>
+            <div class="profile-data-grid">
+              <div class="profile-data-item">
+                <span>ИМЯ И ФАМИЛИЯ</span>
+                <strong id="profileDetailName">—</strong>
+              </div>
+              <div class="profile-data-item">
+                <span>ЭЛЕКТРОННАЯ ПОЧТА</span>
+                <strong id="profileEmail">—</strong>
+              </div>
+              <div class="profile-data-item">
+                <span>ТЕЛЕФОН</span>
+                <strong id="profilePhone">Не указан</strong>
+              </div>
+              <div class="profile-data-item">
+                <span>ДОЛЖНОСТЬ</span>
+                <strong id="profileDetailPosition">Не указана</strong>
+              </div>
+              <div class="profile-data-item">
+                <span>ДАТА НАЧАЛА РАБОТЫ</span>
+                <strong id="profileHireDate">Не указана</strong>
+              </div>
+              <div class="profile-data-item">
+                <span>РОЛЬ В СИСТЕМЕ</span>
+                <strong>Сотрудник</strong>
+              </div>
+            </div>
+            <div class="profile-edit-actions">
+              <button type="button" class="profile-upload-button" id="editProfileButton">Изменить данные</button>
+            </div>
+            <div id="profileEditForm" hidden>
+              <div class="profile-data-grid">
+                <label class="profile-data-item">
+                  <span>ИМЯ</span>
+                  <input id="editFirstName" type="text" maxlength="60" autocomplete="given-name">
+                </label>
+                <label class="profile-data-item">
+                  <span>ФАМИЛИЯ</span>
+                  <input id="editLastName" type="text" maxlength="60" autocomplete="family-name">
+                </label>
+                <label class="profile-data-item">
+                  <span>ТЕЛЕФОН</span>
+                  <input id="editPhone" type="tel" maxlength="30" autocomplete="tel">
+                </label>
+              </div>
+              <div class="profile-edit-actions">
+                <button type="button" class="profile-upload-button" id="saveProfileButton">Сохранить</button>
+                <button type="button" class="profile-delete-button" id="cancelProfileButton">Отмена</button>
+              </div>
+              <p class="profile-hint" id="profileEditStatus" aria-live="polite"></p>
+            </div>
+          </div>
         </div>
       </section>
 
