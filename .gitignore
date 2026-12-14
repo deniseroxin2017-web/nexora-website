@@ -1,2 +1,20 @@
 backup-before-mobile-final/
 .DS_Store
+
+# Cloudflare и служебные файлы
+.wrangler/
+wrangler.toml
+backup/
+fix_form.py
+
+# Резервные копии админки
+admin/*.backup*
+admin/app-before-assignment.js
+
+# Старые версии кабинета сотрудника
+employee/*.backup*
+employee/*.before*
+employee/*-before-*
+employee/index.before*.html
+employee/style.backup.css
+employee/icons/icon.svg.png

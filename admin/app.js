@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const statuses = ["Новая", "В работе", "Завершена", "Отменена"];
 
   let leads = [];
+let activeEmployees = [];
   let initialized = false;
 
   function getToken() {
@@ -348,8 +349,29 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelector("#leadsStatusFilter").addEventListener("change", renderLeads);
 
     document.querySelector("#leadsList").addEventListener("change", updateLeadStatus);
+document.querySelector("#leadsList").addEventListener("click", assignLead);
   }
+  async function loadActiveEmployees() {
+    try {
+      const response = await fetch(`${API}/api/employees/active`, {
+        headers: {
+          Authorization: `Bearer ${getToken()}`
+        }
+      });
 
+      if (!response.ok) {
+        throw new Error("Не удалось загрузить сотрудников");
+      }
+
+      const data = await response.json();
+      activeEmployees = Array.isArray(data.employees)
+        ? data.employees
+        : [];
+    } catch (error) {
+      console.error("NEXORA employees error:", error);
+      activeEmployees = [];
+    }
+  }
   async function loadLeads() {
     const message = document.querySelector("#leadsMessage");
     const list = document.querySelector("#leadsList");
@@ -374,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!response.ok) {
         throw new Error(data.error || "Ошибка загрузки заявок");
       }
-
+await loadActiveEmployees();
       leads = Array.isArray(data.leads) ? data.leads : [];
 
       renderLeads();
@@ -448,11 +470,83 @@ document.addEventListener("DOMContentLoaded", () => {
               `).join("")}
             </select>
           </label>
+                </div>
+
+        <div class="lead-assignment">
+          <label>
+            Ответственный сотрудник
+            <select class="lead-employee" data-row="${Number(lead.row)}">
+              <option value="">Не назначен</option>
+              ${activeEmployees.map(employee => `
+                <option value="${escapeHTML(employee.id)}"
+                  ${lead.employee_id === employee.id ? "selected" : ""}>
+                  ${escapeHTML(employee.first_name)} ${escapeHTML(employee.last_name)}
+                </option>
+              `).join("")}
+            </select>
+          </label>
+          <button class="assign-lead-button" data-row="${Number(lead.row)}">
+            Назначить
+          </button>
         </div>
       </article>
     `).join("");
   }
+  async function assignLead(event) {
+    const button = event.target.closest(".assign-lead-button");
+    if (!button) return;
 
+    const row = Number(button.dataset.row);
+    const select = document.querySelector(
+      `.lead-employee[data-row="${row}"]`
+    );
+
+    if (!select) return;
+
+    const employeeId = select.value;
+
+    if (!employeeId) {
+      alert("Сначала выберите сотрудника.");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Назначаем...";
+
+    try {
+      const response = await fetch(`${API}/api/leads/assign`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ row, employeeId })
+      });
+
+      const data = await response.json();
+
+      if (response.status === 401) {
+        showLogin("Сессия истекла. Войдите снова.");
+        return;
+      }
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || "Не удалось назначить заявку.");
+      }
+
+      const lead = leads.find(item => Number(item.row) === row);
+      if (lead) {
+        lead.employee_id = employeeId;
+      }
+
+      button.textContent = "Назначено";
+    } catch (error) {
+      alert(error.message || "Ошибка назначения.");
+      button.textContent = "Назначить";
+    } finally {
+      button.disabled = false;
+    }
+  }
   async function updateLeadStatus(event) {
     const select = event.target.closest(".lead-status");
     if (!select) return;

@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация сотрудника — NEXORA CONTROL</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #090909;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      padding: 38px;
+      background: #111;
+      border: 1px solid #292929;
+      border-radius: 18px;
+    }
+    .logo {
+      font-size: 13px;
+      letter-spacing: 5px;
+      color: #bbb;
+      margin-bottom: 38px;
+    }
+    h1 { font-size: 29px; margin: 0 0 10px; }
+    .subtitle { color: #888; font-size: 14px; line-height: 1.6; margin-bottom: 28px; }
+    label { display: block; font-size: 12px; color: #aaa; margin: 17px 0 8px; }
+    input {
+      width: 100%;
+      padding: 14px;
+      color: white;
+      background: #191919;
+      border: 1px solid #333;
+      border-radius: 9px;
+      outline: none;
+    }
+    input:focus { border-color: #aaa; }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 25px;
+      border: 0;
+      border-radius: 9px;
+      background: #eee;
+      color: #080808;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; cursor: wait; }
+    .message { display: none; margin-top: 18px; font-size: 13px; line-height: 1.5; }
+    .login { text-align: center; margin-top: 24px; color: #888; font-size: 13px; }
+    .login a { color: white; }
+    @media(max-width:480px) { .card { padding: 26px 21px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">NEXORA CONTROL</div>
+    <h1>Создать аккаунт</h1>
+    <p class="subtitle">Регистрация нового сотрудника команды.</p>
+
+    <form id="registerForm">
+      <label for="firstName">Имя</label>
+      <input id="firstName" required maxlength="60" autocomplete="given-name">
+
+      <label for="lastName">Фамилия</label>
+      <input id="lastName" required maxlength="60" autocomplete="family-name">
+
+      <label for="email">Электронная почта</label>
+      <input id="email" type="email" required maxlength="254" autocomplete="email">
+
+      <label for="phone">Телефон</label>
+      <input id="phone" type="tel" required maxlength="30" autocomplete="tel">
+
+      <label for="password">Пароль</label>
+      <input id="password" type="password" required minlength="8" autocomplete="new-password">
+
+      <label for="passwordRepeat">Повторите пароль</label>
+      <input id="passwordRepeat" type="password" required minlength="8" autocomplete="new-password">
+
+      <button id="submitButton" type="submit">Зарегистрироваться</button>
+      <div class="message" id="message" role="status"></div>
+    </form>
+
+    <div class="login">Уже есть аккаунт? <a href="admin/">Войти</a></div>
+  </main>
+
+  <script>
+    const API = "https://nexora-control-api.deniseroxin2017.workers.dev";
+
+    const form = document.querySelector("#registerForm");
+    const button = document.querySelector("#submitButton");
+    const message = document.querySelector("#message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const firstName = document.querySelector("#firstName").value.trim();
+      const lastName = document.querySelector("#lastName").value.trim();
+      const email = document.querySelector("#email").value.trim().toLowerCase();
+      const phone = document.querySelector("#phone").value.trim();
+      const password = document.querySelector("#password").value;
+      const passwordRepeat = document.querySelector("#passwordRepeat").value;
+
+      message.style.display = "block";
+      message.style.color = "#ff7777";
+
+      if (password !== passwordRepeat) {
+        message.textContent = "Пароли не совпадают.";
+        return;
+      }
+
+      if (password.length < 8) {
+        message.textContent = "Пароль должен содержать минимум 8 символов.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Отправка...";
+
+      try {
+        const response = await fetch(`${API}/api/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            firstName,
+            lastName,
+            email,
+            phone,
+            password
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || data.message || "Не удалось зарегистрироваться.");
+        }
+
+        form.reset();
+        message.style.color = "#9cdaa8";
+        message.textContent = "Заявка отправлена! Дождитесь подтверждения владельца.";
+        button.textContent = "Заявка отправлена";
+        return;
+
+      } catch (error) {
+        message.textContent = error.message || "Ошибка соединения с сервером.";
+        button.disabled = false;
+        button.textContent = "Зарегистрироваться";
+      }
+    });
+  </script>
+</body>
+</html>

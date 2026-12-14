@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "NEXORA CONTROL",
+  "short_name": "NEXORA",
+  "description": "Личное рабочее пространство NEXORA",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#09090d",
+  "theme_color": "#09090d",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
