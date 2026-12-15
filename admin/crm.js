@@ -1,9 +1,64 @@
 (() => {
 const API="https://nexora-control-api.deniseroxin2017.workers.dev", token=()=>sessionStorage.getItem("nexora_token")||"";
-const statuses=["Новая","В работе","Завершена","Отменена"]; let leads=[],thread="team",lastSeq=0,timer=null;
+const statuses=["Новая","В работе","Завершена","Отменена"]; let leads=[],employees=[],thread="team",lastSeq=0,timer=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); const seenMessages=new Set();
 async function req(path,body){const r=await fetch(API+path,{method:body?"POST":"GET",headers:{Authorization:`Bearer ${token()}`,...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(r.status===401){sessionStorage.removeItem("nexora_token");location.reload();}if(!r.ok||d.success===false)throw Error(d.error||"Ошибка сервера");return d;}
-async function loadBoard(){const h=document.querySelector("#crmBoard");if(!h)return;try{leads=(await req("/api/leads")).leads||[];h.innerHTML=statuses.map(s=>{const a=leads.filter(x=>x.status===s);return `<section class="crm-lane" data-lane="${esc(s)}"><header>${esc(s)} <b>${a.length}</b></header><div class="crm-drop" data-drop="${esc(s)}">${a.map(x=>`<article class="crm-card" draggable="true" data-row="${+x.row}"><small>№${+x.row} · ${esc(x.date)}</small><h3>${esc(x.name)}</h3><p>${esc(x.contact)}</p><p>${esc(x.task)}</p></article>`).join("")}</div></section>`}).join("");h.querySelectorAll(".crm-card").forEach(c=>c.ondragstart=e=>e.dataTransfer.setData("text/plain",c.dataset.row));h.querySelectorAll("[data-drop]").forEach(l=>{l.ondragover=e=>e.preventDefault();l.ondrop=async e=>{e.preventDefault();const row=+e.dataTransfer.getData("text/plain"),s=l.dataset.drop,x=leads.find(z=>+z.row===row);if(!x||x.status===s)return;try{await req("/api/leads/status",{row,status:s});await loadBoard();document.querySelector("#refreshLeads")?.click();}catch(err){alert(err.message)}}});}catch(e){h.textContent=e.message;}}
+async function loadBoard(){
+const h=document.querySelector("#crmBoard");
+if(!h)return;
+try{
+const results=await Promise.all([req("/api/leads"),req("/api/employees/active")]);
+leads=results[0].leads||[];
+employees=results[1].employees||[];
+h.innerHTML=statuses.map(s=>{
+const a=leads.filter(x=>x.status===s);
+return `<section class="crm-lane" data-lane="${esc(s)}"><header>${esc(s)} <b>${a.length}</b></header><div class="crm-drop" data-drop="${esc(s)}">${a.map(x=>`<article class="crm-card" draggable="true" data-row="${+x.row}"><small>№${+x.row} · ${esc(x.date)}</small><h3>${esc(x.name)}</h3><p>${esc(x.contact)}</p><p>${esc(x.task)}</p><div class="crm-assignment"><label>Ответственный<select class="crm-assignee" data-row="${+x.row}"><option value="">Не назначен</option>${employees.map(e=>`<option value="${esc(e.id)}" ${String(x.employee_id||"")===String(e.id)?"selected":""}>${esc(e.first_name)} ${esc(e.last_name)}</option>`).join("")}</select></label><button type="button" class="crm-assign" data-row="${+x.row}">Сохранить</button></div></article>`).join("")}</div></section>`;
+}).join("");
+
+h.querySelectorAll(".crm-card").forEach(c=>{
+c.ondragstart=e=>{
+if(e.target.closest("select,button")){e.preventDefault();return;}
+e.dataTransfer.setData("text/plain",c.dataset.row);
+};
+});
+
+h.querySelectorAll(".crm-assign").forEach(button=>{
+button.onclick=async()=>{
+const row=Number(button.dataset.row);
+const select=h.querySelector(`.crm-assignee[data-row="${row}"]`);
+if(!select)return;
+const employeeId=select.value;
+button.disabled=true;
+button.textContent="Сохраняем...";
+try{
+await req("/api/leads/assign",{row,employeeId});
+const lead=leads.find(x=>Number(x.row)===row);
+if(lead)lead.employee_id=employeeId;
+button.textContent="Сохранено";
+}catch(error){
+button.textContent="Сохранить";
+alert(error.message);
+}finally{
+button.disabled=false;
+}
+};
+});
+
+h.querySelectorAll("[data-drop]").forEach(l=>{
+l.ondragover=e=>e.preventDefault();
+l.ondrop=async e=>{
+e.preventDefault();
+const row=+e.dataTransfer.getData("text/plain"),s=l.dataset.drop,x=leads.find(z=>+z.row===row);
+if(!x||x.status===s)return;
+try{
+await req("/api/leads/status",{row,status:s});
+await loadBoard();
+document.querySelector("#refreshLeads")?.click();
+}catch(err){alert(err.message);}
+};
+});
+}catch(e){h.textContent=e.message;}
+}
 async function loadTeam(){const h=document.querySelector("#teamContent");if(!h)return;try{const es=(await req("/api/team")).employees||[],groups={pending:"Ожидают подтверждения",active:"Активные",blocked:"Заблокированные",rejected:"Отклонённые"};h.innerHTML=Object.entries(groups).map(([s,label])=>{const a=es.filter(e=>e.status===s);return `<section class="crm-group"><h2>${label} · ${a.length}</h2>${a.map(e=>`<article class="crm-person"><div><b>${esc(e.first_name)} ${esc(e.last_name)}</b><p>${esc(e.email)} · ${esc(e.phone||"телефон не указан")}</p><small>${esc(e.position||"Должность не указана")} · ${esc(e.created_at)}</small></div><div>${s==="pending"?`<button data-user="${esc(e.id)}" data-status="active">Подтвердить</button><button data-user="${esc(e.id)}" data-status="rejected">Отклонить</button>`:s==="active"?`<button data-user="${esc(e.id)}" data-status="blocked">Заблокировать</button>`:`<button data-user="${esc(e.id)}" data-status="active">Восстановить доступ</button>`}</div></article>`).join("")||"<p>Нет сотрудников.</p>"}</section>`}).join("");h.querySelectorAll("[data-user]").forEach(b=>b.onclick=async()=>{const s=b.dataset.status;if(!confirm(s==="blocked"?"Заблокировать? Все активные сессии будут отозваны.":"Подтвердить действие?"))return;b.disabled=true;try{await req("/api/employees/status",{userId:b.dataset.user,status:s});await loadTeam()}catch(e){alert(e.message);b.disabled=false}})}catch(e){h.textContent=e.message;}}
 async function loadMessages(append=false){
 const h=document.querySelector("#chatMessages");

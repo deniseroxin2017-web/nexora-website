@@ -277,10 +277,20 @@
         <p class="eyebrow">TEAM COMMUNICATION</p>
         <h1>Чат<span>.</span></h1>
         <p class="subtitle">Общение с командой и руководителем.</p>
-        <div class="panel section-placeholder">
-          <div class="empty-icon">☷</div>
-          <h2>Корпоративный чат</h2>
-          <p>Здесь будет общая беседа команды и доступные вам личные диалоги.</p>
+        <div id="employeeChat" class="employee-chat">
+          <aside id="employeeChatThreads" class="employee-chat-threads">
+            <p class="employee-chat-loading">Загружаем диалоги...</p>
+          </aside>
+          <section class="employee-chat-window">
+            <div id="employeeChatMessages" class="employee-chat-messages">
+              <p class="employee-chat-loading">Загружаем сообщения...</p>
+            </div>
+            <form id="employeeChatForm" class="employee-chat-form">
+              <textarea id="employeeChatText" maxlength="4000" required
+                placeholder="Напишите сообщение..."></textarea>
+              <button type="submit">Отправить ↗</button>
+            </form>
+          </section>
         </div>
       </section>
 

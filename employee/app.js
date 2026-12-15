@@ -35,6 +35,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let employee = null;
   let initialized = false;
 
+  let chatThread = "team";
+  let chatLastSeq = 0;
+  let chatTimer = null;
+  const chatSeenMessages = new Set();
+
   function getToken() {
     return sessionStorage.getItem(TOKEN_KEY);
   }
@@ -159,9 +164,159 @@ document.addEventListener("DOMContentLoaded", () => {
 
     history.replaceState(null, "", `#${page}`);
 
+    if (chatTimer && page !== "chat") {
+      clearInterval(chatTimer);
+      chatTimer = null;
+    }
+
     if (page === "leads") {
       loadEmployeeLeads();
     }
+
+    if (page === "chat") {
+      loadEmployeeChat();
+    }
+  }
+
+  async function loadEmployeeChat() {
+    const panel = document.querySelector("#employeeChat");
+    const threadsBox = document.querySelector("#employeeChatThreads");
+    if (!panel || !threadsBox) return;
+
+    try {
+      const data = await apiRequest("/api/chat/threads");
+      const threads = Array.isArray(data.threads) ? data.threads : [];
+
+      if (!threads.length) {
+        threadsBox.innerHTML = '<p class="employee-chat-loading">Нет доступных диалогов.</p>';
+        return;
+      }
+
+      if (!threads.some(item => item.id === chatThread)) {
+        chatThread = threads[0].id;
+      }
+
+      threadsBox.innerHTML = threads.map(item => `
+        <button type="button"
+          class="employee-chat-thread ${item.id === chatThread ? "active" : ""}"
+          data-chat-thread="${escapeHTML(item.id)}">
+          <span>${escapeHTML(item.title)}</span>
+          <small>${item.kind === "team" ? "Общение команды" : "Личный диалог"}</small>
+        </button>
+      `).join("");
+
+      threadsBox.querySelectorAll("[data-chat-thread]").forEach(button => {
+        button.addEventListener("click", async () => {
+          chatThread = button.dataset.chatThread;
+          chatLastSeq = 0;
+          chatSeenMessages.clear();
+
+          threadsBox.querySelectorAll("[data-chat-thread]").forEach(item => {
+            item.classList.toggle("active", item === button);
+          });
+
+          await loadEmployeeMessages(false);
+        });
+      });
+
+      const form = document.querySelector("#employeeChatForm");
+      const input = document.querySelector("#employeeChatText");
+
+      if (form && !form.dataset.bound) {
+        form.dataset.bound = "true";
+        form.addEventListener("submit", async event => {
+          event.preventDefault();
+          const message = input.value.trim();
+          if (!message) return;
+
+          const submit = form.querySelector("button");
+          submit.disabled = true;
+
+          try {
+            await apiRequest("/api/chat/send", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                threadId: chatThread,
+                message
+              })
+            });
+
+            input.value = "";
+            await loadEmployeeMessages(true);
+          } catch (error) {
+            alert(error.message);
+          } finally {
+            submit.disabled = false;
+          }
+        });
+      }
+
+      await loadEmployeeMessages(false);
+
+      if (chatTimer) clearInterval(chatTimer);
+      chatTimer = setInterval(() => {
+        if (location.hash === "#chat") {
+          loadEmployeeMessages(true).catch(error => {
+            console.error("Chat refresh:", error);
+          });
+        }
+      }, 4500);
+
+    } catch (error) {
+      threadsBox.innerHTML = `
+        <p class="employee-chat-error">${escapeHTML(error.message)}</p>
+      `;
+    }
+  }
+
+  async function loadEmployeeMessages(append = false) {
+    const box = document.querySelector("#employeeChatMessages");
+    if (!box) return;
+
+    const params = new URLSearchParams({ thread: chatThread });
+    if (append && chatLastSeq) {
+      params.set("after", String(chatLastSeq));
+    }
+
+    const data = await apiRequest("/api/chat/messages?" + params.toString());
+
+    if (!append) {
+      box.innerHTML = "";
+      chatSeenMessages.clear();
+      chatLastSeq = 0;
+    }
+
+    for (const message of data.messages || []) {
+      const seq = Number(message.seq) || 0;
+      if (chatSeenMessages.has(message.id)) continue;
+
+      chatSeenMessages.add(message.id);
+
+      const article = document.createElement("article");
+      article.className = "employee-chat-message" +
+        (message.sender_id === employee?.id ? " mine" : "");
+
+      article.innerHTML = `
+        <small>${escapeHTML(message.sender_name)} · ${escapeHTML(message.created_at)}</small>
+        <p>${escapeHTML(message.body)}</p>
+      `;
+
+      box.append(article);
+      chatLastSeq = Math.max(chatLastSeq, seq);
+    }
+
+    if (!box.children.length) {
+      box.innerHTML = '<p class="employee-chat-empty">Сообщений пока нет. Начните общение.</p>';
+    }
+
+    box.scrollTop = box.scrollHeight;
+
+    await apiRequest("/api/chat/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ threadId: chatThread })
+    });
   }
 
   function initializeDashboard() {

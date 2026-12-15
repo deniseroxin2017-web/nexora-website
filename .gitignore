@@ -18,3 +18,6 @@ employee/*-before-*
 employee/index.before*.html
 employee/style.backup.css
 employee/icons/icon.svg.png
+
+# Apps Script local config
+apps-script/.clasp.json

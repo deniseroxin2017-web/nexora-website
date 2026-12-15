@@ -850,3 +850,33 @@ h1 > span { color: var(--purple); }
     flex: 1;
   }
 }
+
+/* NEXORA CRM */
+.crm-board{display:grid;grid-template-columns:repeat(4,minmax(225px,1fr));gap:12px;overflow-x:auto;padding-bottom:12px}
+.crm-lane{min-width:225px;background:#101016;border:1px solid var(--border);border-radius:12px;padding:12px}
+.crm-lane header{display:flex;justify-content:space-between;padding:8px 4px 13px;color:#c4b5ff}
+.crm-drop{min-height:110px;display:grid;align-content:start;gap:8px}
+.crm-card,.crm-person{background:#17171f;border:1px solid var(--border);border-radius:9px;padding:12px}
+.crm-card{cursor:grab}.crm-card small,.crm-person small{color:#8e8a99;font-size:9px}
+.crm-card h3{font-size:13px;margin:8px 0}.crm-card p,.crm-person p{font-size:11px;color:#b9b5c3;margin:5px 0}
+.crm-group{margin:18px 0 25px}.crm-group h2{font-size:15px}.crm-person{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
+.crm-person button,.crm-actions button{background:#29243a;color:#eee;border:1px solid #514276;border-radius:7px;padding:8px 10px;margin:3px;cursor:pointer;font-size:10px}
+.crm-actions{margin-top:12px}.owner-chat{display:grid;grid-template-columns:240px 1fr;min-height:500px;background:#111116;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.crm-threads{display:grid;align-content:start;gap:6px;padding:10px;border-right:1px solid var(--border)}
+.crm-threads button{background:transparent;color:#eee;border:1px solid transparent;text-align:left;padding:12px;border-radius:8px;cursor:pointer}
+.crm-threads button.active{background:#29213d;border-color:#514276}
+.crm-window{display:flex;flex-direction:column;min-width:0}.crm-messages{height:430px;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:8px}
+.crm-msg{align-self:flex-start;max-width:82%;background:#1b1a23;border:1px solid var(--border);border-radius:10px;padding:10px}
+.crm-msg.mine{align-self:flex-end;background:#29213d}.crm-msg small{font-size:9px;color:#aaa}.crm-msg p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+#chatForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}#chatText{flex:1;min-width:0;background:#09090d;color:white;border:1px solid var(--border);border-radius:8px;padding:10px}
+#chatForm button{background:#7657db;color:white;border:0;border-radius:8px;padding:0 15px}
+@media(max-width:900px){.crm-board{grid-template-columns:repeat(4,250px)}}
+@media(max-width:650px){.crm-person{align-items:flex-start;flex-direction:column}.owner-chat{grid-template-columns:1fr}.crm-threads{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--border)}.crm-threads button{min-width:145px}#chatForm{flex-direction:column}#chatForm button{min-height:40px}}
+
+
+/* Назначение ответственного в канбане */
+.crm-assignment{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.crm-assignment label{display:grid;gap:5px;color:#aaa4b8;font-size:10px}
+.crm-assignee{width:100%;min-width:0;background:#0d0d13;color:#eee;border:1px solid #514276;border-radius:7px;padding:8px;font-size:11px}
+.crm-assign{background:#29243a;color:#eee;border:1px solid #514276;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:10px}
+.crm-assign:disabled{opacity:.6;cursor:wait}

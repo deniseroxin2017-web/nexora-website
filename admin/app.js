@@ -16,7 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
     projects: "Проекты",
     finance: "Финансы",
     bots: "Мои боты",
-    settings: "Настройки"
+    settings: "Настройки",
+    board: "Канбан заявок", team: "Команда", chat: "Чат команды"
   };
 
   const statuses = ["Новая", "В работе", "Завершена", "Отменена"];
@@ -124,6 +125,7 @@ let activeEmployees = [];
       breadcrumb.textContent = titles[page];
       sidebar.classList.remove("open");
       history.replaceState(null, "", `#${page}`);
+      window.dispatchEvent(new CustomEvent("nexora:page", { detail: page }));
 
       if (page === "leads") loadLeads();
       if (page === "employees") loadEmployees();
@@ -505,13 +507,8 @@ await loadActiveEmployees();
 
     const employeeId = select.value;
 
-    if (!employeeId) {
-      alert("Сначала выберите сотрудника.");
-      return;
-    }
-
     button.disabled = true;
-    button.textContent = "Назначаем...";
+    button.textContent = "Сохраняем...";
 
     try {
       const response = await fetch(`${API}/api/leads/assign`, {
@@ -539,10 +536,10 @@ await loadActiveEmployees();
         lead.employee_id = employeeId;
       }
 
-      button.textContent = "Назначено";
+      button.textContent = employeeId ? "Назначено" : "Назначение снято";
     } catch (error) {
       alert(error.message || "Ошибка назначения.");
-      button.textContent = "Назначить";
+      button.textContent = "Сохранить";
     } finally {
       button.disabled = false;
     }

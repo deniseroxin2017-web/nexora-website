@@ -58,6 +58,9 @@
       <button class="nav-item" data-page="employees">
         <span class="nav-icon">♙</span> Сотрудники
       </button>
+      <button class="nav-item" data-page="team"><span class="nav-icon">♧</span> Команда</button>
+      <button class="nav-item" data-page="board"><span class="nav-icon">▦</span> Канбан</button>
+      <button class="nav-item" data-page="chat"><span class="nav-icon">✉</span> Чат команды</button>
       <button class="nav-item" data-page="clients">
         <span class="nav-icon">◉</span> Клиенты
       </button>
@@ -188,7 +191,10 @@
         </div>
       </section>
 
-      <section class="page-section" id="page-employees">
+      <section class="page-section" id="page-board"><p class="eyebrow">PIPELINE / 003</p><h1>Канбан заявок<span>.</span></h1><p class="subtitle">Перемещайте обращения между этапами.</p><div id="crmBoard" class="crm-board">Загрузка...</div></section>
+<section class="page-section" id="page-team"><p class="eyebrow">TEAM MANAGEMENT / 004</p><h1>Команда<span>.</span></h1><p class="subtitle">Все сотрудники и управление доступом.</p><div id="teamContent">Загрузка...</div></section>
+<section class="page-section" id="page-chat"><p class="eyebrow">INTERNAL COMMUNICATION / 005</p><h1>Чат команды<span>.</span></h1><p class="subtitle">Общий чат и личные диалоги.</p><div id="ownerChat" class="owner-chat">Загрузка...</div></section>
+<section class="page-section" id="page-employees">
         <div class="section-placeholder">
           <div class="section-heading">
             <p class="eyebrow">TEAM MANAGEMENT</p>
@@ -281,6 +287,7 @@
 </div>
 
 <script src="app.js"></script>
+<script src="crm.js"></script>
 <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
